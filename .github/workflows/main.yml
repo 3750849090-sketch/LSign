@@ -1,0 +1,51 @@
+name: L Sign iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o LSign_GitHub_CloudBuild.zip -d source
+          cp source/project.yml .
+          mv source/LSIgn LSign
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build
+        run: |
+          xcodebuild \
+            -project LSign.xcodeproj \
+            -scheme LSign \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package
+        run: |
+          cd "build/DerivedData/Build/Products/Debug-iphonesimulator"
+          zip -r "$GITHUB_WORKSPACE/LSign-build.zip" "L Sign.app"
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: LSign-build
+          path: LSign-build.zip
+          retention-days: 7
