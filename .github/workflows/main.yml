@@ -8,8 +8,7 @@ on:
 
 jobs:
   build:
-    # 强制 Intel macos-14，避开爆满的arm64池子
-    runs-on: macos-14
+    runs-on: macos-15-intel
 
     steps:
       - name: Checkout source
