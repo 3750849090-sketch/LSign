@@ -1,4 +1,4 @@
-name: L Sign iOS Build
+name: L Sign iOS Device Build
 
 on:
   workflow_dispatch:
@@ -26,26 +26,28 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
-      - name: Build
+      - name: Build iPhone app
         run: |
           xcodebuild \
             -project LSign.xcodeproj \
             -scheme LSign \
-            -sdk iphonesimulator \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Package
+      - name: Package IPA
         run: |
-          cd "build/DerivedData/Build/Products/Debug-iphonesimulator"
-          zip -r "$GITHUB_WORKSPACE/LSign-build.zip" "L Sign.app"
+          mkdir -p Payload
+          cp -R "build/DerivedData/Build/Products/Release-iphoneos/L Sign.app" Payload/
+          zip -r LSign-unsigned.ipa Payload
+          rm -rf Payload
 
-      - name: Upload build
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: LSign-build
-          path: LSign-build.zip
+          name: LSign-unsigned-IPA
+          path: LSign-unsigned.ipa
           retention-days: 7
